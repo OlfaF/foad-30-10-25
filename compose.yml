@@ -1,23 +1,32 @@
-version: '3.8'
+name: user 
 
 services:
-  api:
-    build: .
-    ports:
-      - "3000:3000"
-    depends_on:
-      - mongo
-    environment:
-      - MONGO_URI=mongodb://mongo:27017/userdb
+  mongodb-service:
+    image: mongo:latest
+    container_name: mongodb
     volumes:
-      - .:/app
-
-  mongo:
-    image: mongo
+      - mongodb_data:/data/db
     ports:
       - "27017:27017"
+    networks:
+      - user_net
+  
+  node-service:
+    image: node:alpine
+    container_name: node
     volumes:
-      - mongo-data:/data/db
+      - ./:/app
+    working_dir: /app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongodb-service
+    networks:
+      - user_net
+    command: sh -c "npm install && node index.js"
+
+networks:
+  user_net:
 
 volumes:
-  mongo-data:
+  mongodb_data:
